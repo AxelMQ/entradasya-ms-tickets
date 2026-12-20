@@ -1,0 +1,35 @@
+services:
+  ms-tickets:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: entradasya-ms-tickets
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: 8005
+      ENVIRONMENT: production
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://${DB_USER_TICKETS:-tickets_user}:${DB_PASS_TICKETS:-change_me_tickets_pass}@${DB_HOST:-postgres}:${DB_PORT:-5432}/${DB_NAME_TICKETS:-tickets_db}}
+      STORAGE_PATH: /app/storage/tickets
+      JWT_SECRET: ${JWT_SECRET:-change_me_jwt_secret}
+      JWT_ALGORITHM: HS256
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-change_me_internal_token}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_TOKEN:-change_me_internal_token}
+    ports:
+      - "8005:8005"
+    volumes:
+      - tickets_storage:/app/storage/tickets
+    networks:
+      - entradasya-network
+
+volumes:
+  tickets_storage:
+    driver: local
+
+networks:
+  entradasya-network:
+    external: true
